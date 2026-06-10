@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EnglishFlow - İnteraktif İngilizce Öğrenme Platformu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* İlerleme çubuğu ve geçişler için ekstra pürüzsüzlük */
+        .progress-smooth { transition: width 0.4s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- NAVİGASYON BAR (Premium Logo ve Kontroller) -->
+    <nav class="bg-white dark:bg-slate-950 text-slate-800 dark:text-white shadow-sm border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-50 transition-colors duration-200">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-4">
+            
+            <!-- Özgün SVG Logo ve Marka -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="bg-indigo-50 dark:bg-indigo-950/50 p-2 rounded-xl group-hover:scale-105 transition-transform duration-200">
+                    <svg class="h-7 w-7" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#6366f1" />
+                                <stop offset="100%" stop-color="#10b981" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M4 28C10 28 12 24 16 24C20 24 22 28 28 28V8C22 8 20 4 16 4C12 4 10 8 4 8V28Z" fill="url(#logoGrad)" opacity="0.15"/>
+                        <path d="M16 4V24C20 24 22 28 28 28V8C22 8 20 4 16 4Z" fill="url(#logoGrad)"/>
+                        <path d="M16 4V24C12 24 10 8 4 8V28C10 28 12 24 16 24" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <span class="text-xl font-black tracking-tight bg-gradient-to-r fill-current from-indigo-600 to-emerald-500 bg-clip-text text-transparent dark:from-indigo-400 dark:to-emerald-400">
+                    English<span class="font-light text-slate-700 dark:text-slate-300">Flow</span>
+                </span>
+            </a>
+            
+            <!-- Seviye Butonları -->
+            <div class="space-x-1 flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-full border border-slate-200/50 dark:border-slate-800">
+                <button onclick="changeLevel('A1')" class="level-btn bg-white dark:bg-slate-800 text-indigo-600 dark:text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-sm transition">A1</button>
+                <button onclick="changeLevel('A2')" class="level-btn bg-transparent hover:bg-slate-200/50 dark:hover:bg-slate-800/50 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition text-slate-500 dark:text-slate-400">A2</button>
+                <button onclick="changeLevel('B1')" class="level-btn bg-transparent hover:bg-slate-200/50 dark:hover:bg-slate-800/50 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition text-slate-500 dark:text-slate-400">B1</button>
+                <button onclick="changeLevel('B2')" class="level-btn bg-transparent hover:bg-slate-200/50 dark:hover:bg-slate-800/50 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition text-slate-500 dark:text-slate-400">B2</button>
+            </div>
+
+            <!-- Sağ Taraf Kontrolleri -->
+            <div class="flex items-center gap-2">
+                <button onclick="refreshCurrentLevel()" title="İçeriği ve Soruları Yenile" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-2">
+                    <i class="fas fa-sync-alt"></i> <span>Yenile</span>
+                </button>
+                <button onclick="toggleDarkMode()" title="Tema Değiştir" class="bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 p-2 rounded-xl transition text-base w-10 h-10 flex items-center justify-center border border-slate-200/60 dark:border-slate-800">
+                    <i id="theme-icon" class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-8 flex-grow">
+        
+        <!-- SOL/ORTA KOLON: Dersler ve Test -->
+        <div class="md:col-span-2 space-y-6">
+            
+            <!-- Seviye Başlığı -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50">
+                <div class="flex items-center gap-2 text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1">
+                    <span class="w-2 h-2 rounded-full bg-indigo-600 dark:bg-indigo-400 animate-pulse"></span> Aktif Modül
+                </div>
+                <h2 id="level-title" class="text-3xl font-black text-slate-800 dark:text-white mb-2">A1 Giriş Seviyesi</h2>
+                <p id="level-desc" class="text-slate-500 dark:text-slate-400 text-sm">İngilizceye ilk adımı atın. Temel tanışma ve günlük konuşmalar.</p>
+            </div>
+
+            <!-- Konu Anlatımı -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50">
+                <h3 class="text-lg font-bold mb-4 text-slate-800 dark:text-slate-200 flex items-center gap-2.5">
+                    <div class="p-1.5 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-sm"><i class="fas fa-book-open"></i></div>
+                    Gramer Yapısı
+                </h3>
+                <div id="grammar-content" class="prose max-w-none text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <!-- Dinamik İçerik -->
+                </div>
+            </div>
+
+            <!-- Okuma Metni -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50">
+                <div class="flex justify-between items-start mb-3">
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2.5">
+                        <div class="p-1.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-lg text-sm"><i class="fas fa-file-alt"></i></div>
+                        Pratik Okuma Metni
+                    </h3>
+                    <span class="text-[10px] font-extrabold px-2 py-1 bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 rounded-md uppercase tracking-wider">Yapay Zeka Havuzu</span>
+                </div>
+                <p class="text-xs text-slate-400 dark:text-slate-500 mb-4">Metindeki bilmediğin kelimeleri kopyalayıp sağdaki akıllı çeviriden sorgulayabilirsin.</p>
+                <div id="reading-content" class="bg-slate-50 dark:bg-slate-900/60 p-5 rounded-xl text-lg tracking-wide leading-loose font-medium text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-800">
+                    <!-- Dinamik İçerik -->
+                </div>
+            </div>
+
+            <!-- İnteraktif Gelişmiş Test Paneli -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b dark:border-slate-700 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2.5">
+                            <div class="p-1.5 bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 rounded-lg text-sm"><i class="fas fa-tasks"></i></div>
+                            Modül Değerlendirme Testi
+                        </h3>
+                        <!-- Canlı Skor Göstergesi -->
+                        <div class="flex items-center gap-3 mt-1.5 text-xs font-semibold text-slate-500">
+                            <span class="flex items-center gap-1 text-emerald-600"><i class="fas fa-check-circle"></i> Doğru: <span id="live-correct" class="font-bold">0</span></span>
+                            <span class="flex items-center gap-1 text-rose-600"><i class="fas fa-times-circle"></i> Yanlış: <span id="live-wrong" class="font-bold">0</span></span>
+                        </div>
+                    </div>
+                    <span id="quiz-progress" class="bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 text-xs font-bold px-3 py-1.5 rounded-xl border border-indigo-100/30 dark:border-indigo-900/30">Soru 1 / 15</span>
+                </div>
+                
+                <div id="quiz-container" class="space-y-4">
+                    <div id="quiz-paragraph-box" class="bg-amber-50/60 dark:bg-amber-950/10 border-l-4 border-amber-500 p-4 rounded-r-xl text-sm text-slate-600 dark:text-slate-300 hidden mb-3 italic"></div>
+                    <p id="quiz-question" class="font-bold text-lg text-slate-800 dark:text-slate-100"></p>
+                    <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    <p id="quiz-feedback" class="mt-3 p-3 rounded-xl font-medium text-sm hidden"></p>
+                    
+                    <div class="flex justify-between items-center pt-4 border-t border-slate-100 dark:border-slate-700 mt-4">
+                        <button id="prev-question-btn" onclick="navigateQuestion(-1)" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1">
+                            <i class="fas fa-chevron-left"></i> Önceki
+                        </button>
+                        <button id="next-question-btn" onclick="navigateQuestion(1)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-1">
+                            Sonraki <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SAĞ KOLON: Kullanıcı Paneli ve Çeviri -->
+        <div class="space-y-6">
+            
+            <!-- YENİ: Kullanıcı Profil ve İlerleme Kartı -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white font-black text-lg shadow-sm shadow-indigo-200 dark:shadow-none">
+                        ÖK
+                    </div>
+                    <div>
+                        <h4 class="font-black text-slate-800 dark:text-white leading-tight">Öğrenci Hesabı</h4>
+                        <p class="text-xs text-slate-400 dark:text-slate-500">Premium Üyelik</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3 mb-4 text-center">
+                    <div class="bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                        <p class="text-xs text-slate-400 dark:text-slate-500 font-medium">Günlük Seri</p>
+                        <p class="text-lg font-black text-amber-500 mt-0.5"><i class="fas fa-fire"></i> 5 Gün</p>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                        <p class="text-xs text-slate-400 dark:text-slate-500 font-medium">Toplam Puan</p>
+                        <p class="text-lg font-black text-indigo-600 dark:text-indigo-400 mt-0.5">1,240 XP</p>
+                    </div>
+                </div>
+
+                <!-- Seviye İlerleme Çubuğu -->
+                <div>
+                    <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+                        <span class="text-slate-500 dark:text-slate-400">Haftalık Hedef İlerlemesi</span>
+                        <span class="text-indigo-600 dark:text-indigo-400">%65</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full progress-smooth" style="width: 65%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Sözlük & Çeviri Paneli -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50 sticky top-24">
+                <h3 class="text-lg font-bold mb-1 text-slate-800 dark:text-slate-200 flex items-center gap-2.5">
+                    <div class="p-1.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-lg text-sm"><i class="fas fa-language"></i></div>
+                    Merkezi Akıllı Çeviri
+                </h3>
+                <p class="text-xs text-slate-400 dark:text-slate-500 mb-4">Sistemler arası çift yönlü anlık sözlük.</p>
+                
+                <!-- Dil Seçimi -->
+                <div class="mb-3">
+                    <select id="dict-lang" class="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 dark:text-slate-300">
+                        <option value="en-tr">İngilizce ➔ Türkçe</option>
+                        <option value="tr-en">Türkçe ➔ İngilizce</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="dict-input" onkeyup="if(event.key === 'Enter') searchWord()" placeholder="Kelime veya kısa tümce yazın..." class="w-full px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-xl bg-transparent focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm text-slate-800 dark:text-slate-100">
+                    <button onclick="searchWord()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl transition shadow-sm">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                <div id="dict-result" class="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800 hidden max-h-[350px] overflow-y-auto"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- YENİ: Kurumsal Profesyonel Footer -->
+    <footer class="bg-white dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 mt-auto transition-colors duration-200">
+        <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-700 dark:text-slate-300">EnglishFlow Inc.</span>
+                <span>© 2026 Tüm Hakları Saklıdır.</span>
+            </div>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-indigo-500 transition">Hakkımızda</a>
+                <a href="#" class="hover:text-indigo-500 transition">Kullanım Şartları</a>
+                <a href="#" class="hover:text-indigo-500 transition">Gizlilik Politikası</a>
+            </div>
+            <div class="flex gap-3 text-sm text-slate-400">
+                <a href="#" class="hover:text-slate-600 dark:hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="hover:text-slate-600 dark:hover:text-white transition"><i class="fab fa-github"></i></a>
+                <a href="#" class="hover:text-slate-600 dark:hover:text-white transition"><i class="fab fa-linkedin"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global Durum Yönetimi
+        let activeLevel = "A1";
+        let activeQuestionIndex = 0;
+        let currentQuestionsSet = [];
+        
+        // Yeni: Cevap Durum Takip Dizisi (Kullanıcı cevaplarını hafızada tutar)
+        // Her eleman: null (cevaplanmadı) veya seçilen seçeneğin index numarası
+        let userAnswers = []; 
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                themeIcon.className = "fas fa-moon";
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                themeIcon.className = "fas fa-sun text-amber-400";
+            }
+        }
+
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.getElementById('theme-icon');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                themeIcon.className = "fas fa-sun text-amber-400";
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIcon.className = "fas fa-moon";
+            }
+        }
+
+        async function searchWord() {
+            const word = document.getElementById('dict-input').value.trim();
+            const langDirection = document.getElementById('dict-lang').value;
+            const resultDiv = document.getElementById('dict-result');                                             
+            
+            if (word === "") { resultDiv.classList.add('hidden'); return; }
+            resultDiv.classList.remove('hidden');
+            resultDiv.innerHTML = `<p class="text-indigo-600 dark:text-indigo-400 text-xs font-semibold animate-pulse">🔍 Sunucu bağlantısı kuruluyor...</p>`;
+            
+            try {
+                const langPair = langDirection === "en-tr" ? "en|tr" : "tr|en";
+                const transResponse = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(word)}&langpair=${langPair}`);
+                const transData = await transResponse.json();
+                const translatedText = transData.responseData.translatedText;
+
+                let htmlContent = `
+                    <p class="font-bold text-slate-400 dark:text-slate-500 text-[10px] uppercase tracking-wider mb-0.5">Aranan Kelime:</p>
+                    <p class="font-black text-indigo-600 dark:text-indigo-400 text-lg capitalize mb-3">${word}</p>
+                    <div class="bg-emerald-50/60 dark:bg-emerald-950/20 p-3 rounded-xl border border-emerald-100/50 dark:border-emerald-900/30 mb-3">
+                        <p class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wide">Sistem Çevirisi:</p>
+                        <p class="text-slate-800 dark:text-slate-100 mt-0.5 font-bold text-sm">${translatedText}</p>
+                    </div>
+                `;
+
+                if (langDirection === "en-tr") {
+                    try {
+                        const dictResponse = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word.toLowerCase()}`);
+                        if (dictResponse.ok) {
+                            const data = await dictResponse.json();
+                            const wordData = data[0];
+                            const partOfSpeech = wordData.meanings[0].partOfSpeech;
+                            const definition = wordData.meanings[0].definitions[0].definition;
+                            const example = wordData.meanings[0].definitions[0].example || "Bağlamsal örnek cümle bulunamadı.";
+
+                            htmlContent += `
+                                <div class="border-t border-slate-200 dark:border-slate-700 pt-3 mt-2">
+                                    <span class="text-[10px] font-extrabold px-2 py-0.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded uppercase tracking-wide">[${partOfSpeech}]</span>
+                                    <div class="mt-2 bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-100 dark:border-slate-700">
+                                        <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase">Global Sözlük Tanımı:</p>
+                                        <p class="text-slate-600 dark:text-slate-300 mt-0.5 text-xs leading-relaxed">${definition}</p>
+                                    </div>
+                                    <div class="mt-2 bg-slate-100/50 dark:bg-slate-900/40 p-3 rounded-xl">
+                                        <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">Örnek Kullanım:</p>
+                                        <p class="text-slate-700 dark:text-slate-300 italic mt-0.5 text-xs">"${example}"</p>
+                                    </div>
+                                </div>`;
+                        }
+                    } catch (dictError) {}
+                }
+                resultDiv.innerHTML = htmlContent;
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="text-rose-500 text-xs font-semibold">⚠️ Çeviri hatası. Lütfen ağınızı kontrol edin.</p>`;
+            }
+        }
+
+        // VERİ HAVUZU
+        const levelsPool = {
+            A1: {
+                title: "A1 Başlangıç Seviyesi",
+                desc: "İngilizceye ilk adımı atın. Temel tanışma ve günlük konuşmalar.",
+                grammar: "<p class='font-bold text-slate-800 dark:text-slate-200'>Am / Is / Are Kullanımı</p><p class='mt-2 text-slate-600 dark:text-slate-300'>İngilizcede isim cümleleri kurarken yardımcı fiil görevini üstlenirler: <br><b class='text-indigo-500'>I ➔ am</b> | <b class='text-indigo-500'>He/She/It ➔ is</b> | <b class='text-indigo-500'>We/You/They ➔ are</b></p>",
+                readings: [
+                    "Hello! My name is John and I am twenty years old. I live in a small but beautiful apartment in London with my cat, Leo. I am a university student studying computer science. Every morning, I wake up at 7 o'clock, drink a cup of coffee, and walk to my classes. In my free time, I love reading books, playing football with my friends, and listening to music. On weekends, I usually visit my family in Manchester.",
+                    "Hi everyone! I am Maria and I come from Spain. Now, I live in New York City because I want to learn English. I work in a small cafe near Central Park. The cafe is very busy but the people are friendly. My manager is from Canada and he helps me with my vocabulary. In the evenings, I cook traditional Spanish food and watch English cartoons to practice my listening skills."
+                ],
+                questions: [
+                    { paragraph: "My family is small. My father is a doctor and my mother is a teacher. I have one sister.", question: "What is the writer's father's job?", opts: ["Teacher", "Doctor", "Student", "Driver"], correctIndex: 1 },
+                    { question: "She ____ a doctor at the city hospital.", opts: ["am", "is", "are", "be"], correctIndex: 1 },
+                    { question: "They ____ from Spain. They speak Spanish.", opts: ["am", "is", "be", "are"], correctIndex: 3 },
+                    { paragraph: "This is my dog. His name is Max. He is brown, big, and very friendly.", question: "What color is the dog?", opts: ["Black", "White", "Brown", "Grey"], correctIndex: 2 },
+                    { question: "I ____ twenty years old.", opts: ["am", "is", "are", "have"], correctIndex: 0 },
+                    { question: "What is ____ name? - My name is Alice.", opts: ["you", "your", "yours", "me"], correctIndex: 1 },
+                    { question: "This is ____ book. I bought it yesterday for myself.", opts: ["my", "mine", "me", "you"], correctIndex: 0 },
+                    { paragraph: "Tom is at school right now. He is sitting in the classroom. His friends are there too.", question: "Where is Tom?", opts: ["At home", "In the park", "At school", "At the hospital"], correctIndex: 2 },
+                    { question: "We ____ very happy today because it is sunny.", opts: ["am", "is", "are", "be"], correctIndex: 2 },
+                    { question: "He ____ a student. He goes to London University.", opts: ["is", "am", "are", "been"], correctIndex: 0 },
+                    { question: "Are you a teacher? - No, I ____.", opts: ["am not", "isn't", "aren't", "not"], correctIndex: 0 },
+                    { paragraph: "The apple is on the table in the kitchen. It is red, big, and sweet.", question: "Where is the apple?", opts: ["In the garden", "On the table", "Under the chair", "In the bag"], correctIndex: 1 },
+                    { question: "These ____ my house keys.", opts: ["is", "am", "are", "be"], correctIndex: 2 },
+                    { question: "Where ____ you from?", opts: ["am", "is", "are", "do"], correctIndex: 2 },
+                    { question: "It ____ a beautiful day outside today.", opts: ["is", "am", "are", "was"], correctIndex: 0 }
+                ]
+            },
+            A2: {
+                title: "A2 Temel Seviye",
+                desc: "Kendinizi ve çevrenizi daha rahat ifade etmeye başlayın.",
+                grammar: "<p class='font-bold text-slate-800 dark:text-slate-200'>Past Simple (Geçmiş Zaman)</p><p class='mt-2 text-slate-600 dark:text-slate-300'>Geçmişte tamamlanmış eylemleri bildirir. Düzenli fiiller sonuna <b class='text-indigo-500'>-ed</b> takısı alır, düzensiz olanlar tamamen değişir. <br>Örn: <i>I watched a movie yesterday.</i> / <i>She went to school.</i></p>",
+                readings: [
+                    "Yesterday was a fantastic day for me. I went to a big history museum in the city center with my classmates. We arrived there at ten o'clock and saw beautiful ancient pictures, old statues, and traditional clothes from the past. The museum guide explained everything clearly, so we learned a lot of new things about world history. After the museum tour, we ate lunch at a small Italian restaurant nearby.",
+                    "Last summer, my family and I travelled to a beautiful seaside town in Turkey called Antalya. We stayed in a small, comfortable hotel near the beach. Every morning, we woke up early, had a traditional breakfast, and went swimming in the warm sea. One afternoon, we rented a small boat and visited the nearby waterfalls."
+                ],
+                questions: [
+                    { paragraph: "Last Sunday, Mary woke up early. She made breakfast for her family and then they went to the park. The weather was beautiful.", question: "What did Mary do after making breakfast?", opts: ["She slept", "They went to the park", "She read a book", "They stayed home"], correctIndex: 1 },
+                    { question: "We ____ to Italy last summer on vacation.", opts: ["go", "gone", "went", "going"], correctIndex: 2 },
+                    { question: "He ____ a very scary movie yesterday night.", opts: ["watch", "watched", "watching", "watches"], correctIndex: 1 },
+                    { paragraph: "Jack didn't go to work yesterday because he felt sick. He stayed in bed and drank hot tea all day.", question: "Why did Jack stay in bed?", opts: ["He was lazy", "He felt sick", "He wanted to watch TV", "He had no car"], correctIndex: 1 },
+                    { question: "Did you ____ your homework last night?", opts: ["do", "did", "done", "doing"], correctIndex: 0 },
+                    { question: "They ____ at home last night; they were at the cinema.", opts: ["wasn't", "weren't", "didn't", "aren't"], correctIndex: 1 },
+                    { question: "She ____ a beautiful new dress two days ago.", opts: ["buy", "buys", "bought", "buying"], correctIndex: 2 },
+                    { paragraph: "The train arrived at exactly 8:30 AM. Sarah was late, so she missed it. She had to wait for the next train.", question: "Why did Sarah miss the train?", opts: ["The train was early", "She was late", "She lost her ticket", "The train didn't come"], correctIndex: 1 },
+                    { question: "Where ____ you go on vacation last year?", opts: ["do", "did", "were", "are"], correctIndex: 1 },
+                    { question: "I ____ see you at the birthday party. Where were you?", opts: ["didn't", "don't", "wasn't", "weren't"], correctIndex: 0 },
+                    { question: "He ____ his keys this morning, but luckily he found them later.", opts: ["lose", "lost", "losing", "loses"], correctIndex: 1 },
+                    { paragraph: "When I was a child, we lived in a small village. We played outside every day because there were no computers.", question: "Why did they play outside every day?", opts: ["They hated school", "There were no computers", "It was always raining", "They had a big car"], correctIndex: 1 },
+                    { question: "The weather ____ very cold last week.", opts: ["was", "were", "is", "did"], correctIndex: 0 },
+                    { question: "We ____ a delicious dinner at the new restaurant.", opts: ["have", "has", "had", "having"], correctIndex: 2 },
+                    { question: "She ____ her bedroom yesterday morning.", opts: ["clean", "cleaned", "cleaning", "cleans"], correctIndex: 1 }
+                ]
+            },
+            B1: {
+                title: "B1 Orta Seviye",
+                desc: "Seyahatlerde ve günlük iş hayatında akıcı iletişim.",
+                grammar: "<p class='font-bold text-slate-800 dark:text-slate-200'>Present Perfect Tense</p><p class='mt-2 text-slate-600 dark:text-slate-300'>Geçmişte başlamış, etkisi veya kendisi şu ana kadar devam eden olaylar için kullanılır: <br><b class='text-indigo-500'>Have/Has + Verb 3</b> <br>Örn: <i>I have lived here for 5 years.</i> (Hala burada yaşıyorum.)</p>",
+                readings: [
+                    "Technology has changed our lives completely over the last few decades. Modern smartphones and high-speed internet allow us to connect with anyone around the world instantly. Many people now work from home or study online, which offers great flexibility and saves time. However, this digital era also brings some challenges. For instance, people spend too much time staring at screens.",
+                    "An increasing number of people prefer eco-tourism nowadays. Traditional tourism often results in heavy environmental pollution and damages local cultural habits. Eco-tourism, however, aims to minimize the negative footprint of travelers. Travelers stay in eco-lodges made of sustainable materials and consume locally grown organic food."
+                ],
+                questions: [
+                    { paragraph: "Digital communication has revolutionized how we maintain relationships. Families can now video call each other instantly across oceans. However, psychologists warn that it cannot fully replace physical presence.", question: "What is a drawback of digital communication according to the text?", opts: ["It is very expensive", "It cannot fully replace physical presence", "It is too slow", "Nobody uses it anymore"], correctIndex: 1 },
+                    { question: "I have never ____ an live elephant before.", opts: ["see", "saw", "seen", "seeing"], correctIndex: 2 },
+                    { question: "They have lived in London ____ 2015.", opts: ["for", "since", "yet", "already"], correctIndex: 1 },
+                    { paragraph: "The company has faced severe financial difficulties due to unexpected market changes. Despite lowering production costs, they haven't reached their profit goals yet.", question: "Why is the company facing difficulties?", opts: ["They hired too many people", "Due to unexpected market changes", "They moved to another country", "Their products are bad"], correctIndex: 1 },
+                    { question: "She ____ finished her main project yet.", opts: ["hasn't", "haven't", "didn't", "isn't"], correctIndex: 0 },
+                    { question: "Have you ____ been to Japan?", opts: ["never", "ever", "yet", "since"], correctIndex: 1 },
+                    { question: "You ____ wear a seatbelt while driving; it's a strict law.", opts: ["must", "should", "may", "might"], correctIndex: 0 },
+                    { paragraph: "Renewable energy has gained popularity over the last decade. Solar and wind projects have created thousands of jobs worldwide, although setting up the infrastructure requires massive investments.", question: "What challenge does renewable energy face?", opts: ["It creates no jobs", "Infrastructure requires massive investments", "It damages the air", "It is a new concept"], correctIndex: 1 },
+                    { question: "If it rains tomorrow, we ____ cancel the picnic.", opts: ["would", "will", "have", "did"], correctIndex: 1 },
+                    { question: "He ____ Spanish for three years, and now he speaks it fluently.", opts: ["has studied", "studied", "studies", "is studying"], correctIndex: 0 },
+                    { question: "We don't have much time left; we ____ hurry up.", opts: ["should", "may", "might", "could"], correctIndex: 0 },
+                    { paragraph: "The local museum has recently opened a new exhibition featuring 19th-century photography. It has already attracted hundreds of history lovers.", question: "What does the new exhibition feature?", opts: ["Modern paintings", "19th-century photography", "Sculptures", "Space technology"], correctIndex: 1 },
+                    { question: "This book is much ____ than the one I read last week.", opts: ["interesting", "more interesting", "most interesting", "as interesting"], correctIndex: 1 },
+                    { question: "I can't find my keys anywhere. I think I ____ left them at the office.", opts: ["must", "might have", "should", "will"], correctIndex: 1 },
+                    { question: "He left the meeting room without ____ a single word.", opts: ["saying", "say", "said", "to say"], correctIndex: 0 }
+                ]
+            },
+            B2: {
+                title: "B2 Üst Orta Seviye",
+                desc: "Karmaşık metinleri anlama ve akıcı tartışmalara katılma.",
+                grammar: "<p class='font-bold text-slate-800 dark:text-slate-200'>Relative Clauses (Sıfat Tümcecikleri)</p><p class='mt-2 text-slate-600 dark:text-slate-300'>Cümleleri birbirine bağlayarak nitelenen isim hakkında ekstra detay verir: <br><b class='text-indigo-500'>Who</b> (İnsanlar için) | <b class='text-indigo-500'>Which/That</b> (Nesne/Hayvanlar için) <br>Örn: <i>The man who lives next door is a scientist.</i></p>",
+                readings: [
+                    "Environmental sustainability has become one of the most pressing issues of our time, requiring immediate global cooperation. Governments and international organizations must invest heavily in renewable energy sources, such as solar and wind power, to combat the severe effects of climate change. Furthermore, deforestation and industrial pollution continue to threaten biodiversity worldwide.",
+                    "Artificial Intelligence (AI) has rapidly advanced from a futuristic concept into an disruptive force reshaping various global industries. Machine learning algorithms are currently being deployed to diagnose complex diseases, optimize financial portfolios, and even drive autonomous vehicles. Ethicists raise serious concerns regarding algorithmic bias."
+                ],
+                questions: [
+                    { paragraph: "Neuroplasticity refers to the brain's ability to reorganize itself by forming new neural connections throughout life. This phenomenon allows neurons to compensate for injury and adjust to new situations.", question: "What does neuroplasticity challenge?", opts: ["The importance of sleep", "The belief that the adult brain is hardwired", "Modern medical technologies", "The structure of neurons"], correctIndex: 1 },
+                    { question: "The book ____ you lent me last Friday was absolutely fascinating.", opts: ["who", "which", "whom", "where"], correctIndex: 1 },
+                    { question: "The new highway project ____ by the end of next year.", opts: ["will complete", "will be completed", "is completing", "completes"], correctIndex: 1 },
+                    { paragraph: "The rise of deepfakes poses challenges to information integrity. While creative industries benefit from advanced editing, public trust is severely undermined when manipulated media is used to spread misinformation.", question: "What negative consequence of deepfakes is mentioned?", opts: ["Video editing becomes harder", "Public trust is undermined", "It is very expensive to make", "Politicians stop using internet"], correctIndex: 1 },
+                    { question: "I wish I ____ more time to prepare for the presentation yesterday.", opts: ["have", "had", "had had", "would have"], correctIndex: 2 },
+                    { question: "Despite ____ hard all week, she didn't get the corporate promotion.", opts: ["working", "work", "worked", "she works"], correctIndex: 0 },
+                    { question: "The man ____ car was stolen called the police department immediately.", opts: ["who", "which", "whose", "whom"], correctIndex: 2 },
+                    { paragraph: "Corporate social responsibility (CSR) demands that businesses balance profit-making with societal benefits. Companies that ignore CSR often suffer from severe long-term reputational damage.", question: "What risk do companies face if they ignore CSR?", opts: ["Short-term financial loss", "Long-term reputational damage", "Immediate bankruptcy", "Lack of employee interest"], correctIndex: 1 },
+                    { question: "By the time the manager arrived, the corporate meeting ____ already started.", opts: ["has", "had", "was", "did"], correctIndex: 1 },
+                    { question: "She suggested ____ to a different restaurant for dinner.", opts: ["going", "to go", "go", "gone"], correctIndex: 0 },
+                    { question: "Hardly had I sat down ____ the phone rang dangerously.", opts: ["when", "than", "then", "after"], correctIndex: 0 },
+                    { paragraph: "Urban farming has emerged as a viable solution to food insecurity. By utilizing vertical spaces and rooftops, these farms reduce the carbon footprint associated with transporting goods.", question: "How do urban farms lower the carbon footprint?", opts: ["By using expensive chemicals", "By reducing transport distances", "By hiring local scientists", "By expanding rural areas"], correctIndex: 1 },
+                    { question: "You look absolutely exhausted; you ____ up all night studying.", opts: ["must have stayed", "should stay", "can't stay", "might stay"], correctIndex: 0 },
+                    { question: "No sooner had he left the building ____ it started to pour with rain.", opts: ["when", "than", "then", "after"], correctIndex: 1 },
+                    { question: "Environmental issues need ____ addressed immediately by nations.", opts: ["to be", "being", "to been", "be"], correctIndex: 0 }
+                ]
+            }
+        };
+
+        function shuffleArray(array) {
+            let shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Seviye Değiştirme ve Hafıza Resetleme
+        function changeLevel(level) {
+            activeLevel = level;
+            activeQuestionIndex = 0;
+
+            const poolData = levelsPool[level];
+            document.getElementById('level-title').innerText = poolData.title;
+            document.getElementById('level-desc').innerText = poolData.desc;
+            document.getElementById('grammar-content').innerHTML = poolData.grammar;
+
+            const randomReading = poolData.readings[Math.floor(Math.random() * poolData.readings.length)];
+            document.getElementById('reading-content').innerText = randomReading;
+
+            // Her yeni seviye veya yenilemede 15 soruluk boş bir cevap hafızası oluşturuyoruz
+            userAnswers = new Array(15).fill(null);
+            updateLiveScores();
+
+            const shuffledQuestions = shuffleArray(poolData.questions);
+            currentQuestionsSet = shuffledQuestions.slice(0, 15);
+
+            // Menü Buton Tasarımlarını Güncelle
+            const buttons = document.querySelectorAll('.level-btn');
+            buttons.forEach(btn => {
+                if(btn.innerText === level) {
+                    btn.className = "level-btn bg-white dark:bg-slate-800 text-indigo-600 dark:text-white px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-sm transition border border-slate-200 dark:border-slate-700";
+                } else {
+                    btn.className = "level-btn bg-transparent hover:bg-slate-200/50 dark:hover:bg-slate-800/50 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition text-slate-500 dark:text-slate-400";
+                }
+            });
+
+            renderQuestion();
+        }
+
+        function refreshCurrentLevel() {
+            changeLevel(activeLevel);
+        }
+
+        // Canlı Skor Panelini Hesaplayıp Güncelleyen Fonksiyon
+        function updateLiveScores() {
+            let correct = 0;
+            let wrong = 0;
+            
+            userAnswers.forEach((ans, idx) => {
+                if(ans !== null) {
+                    if(ans === currentQuestionsSet[idx].correctIndex) correct++;
+                    else wrong++;
+                }
+            });
+
+            document.getElementById('live-correct').innerText = correct;
+            document.getElementById('live-wrong').innerText = wrong;
+        }
+
+        // Akıllı Soru Çizim Fonksiyonu (Hafıza Destekli)
+        function renderQuestion() {
+            if(currentQuestionsSet.length === 0) return;
+
+            const quizData = currentQuestionsSet[activeQuestionIndex];
+            document.getElementById('quiz-progress').innerText = `Soru ${activeQuestionIndex + 1} / 15`;
+            
+            const pBox = document.getElementById('quiz-paragraph-box');
+            if(quizData.paragraph) {
+                pBox.innerHTML = `<i class="fas fa-quote-left text-indigo-400 mr-1.5 text-xs"></i>${quizData.paragraph}`;
+                pBox.classList.remove('hidden');
+            } else {
+                pBox.classList.add('hidden');
+            }
+
+            document.getElementById('quiz-question').innerText = `${activeQuestionIndex + 1}. ${quizData.question}`;
+
+            const optionsGrid = document.getElementById('quiz-options-grid');
+            optionsGrid.innerHTML = "";
+            
+            // Kullanıcı bu soruyu daha önce cevapladı mı?
+            const savedAnswer = userAnswers[activeQuestionIndex];
+
+            quizData.opts.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt border border-slate-200 dark:border-slate-700 hover:border-indigo-500 dark:hover:border-indigo-400 p-3 rounded-xl text-left transition text-sm font-semibold bg-transparent text-slate-700 dark:text-slate-200";
+                btn.innerText = `${String.fromCharCode(65 + index)}) ${opt}`;
+                
+                if (savedAnswer !== null) {
+                    // Soru önceden çözülmüşse butonları kilitle ve renklendir
+                    btn.disabled = true;
+                    if (index === quizData.correctIndex) {
+                        // Doğru olan şık her zaman yeşil
+                        btn.className = "quiz-opt border border-emerald-500 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 p-3 rounded-xl text-left text-sm font-bold text-emerald-700 dark:text-emerald-400";
+                    } else if (index === savedAnswer) {
+                        // Kullanıcı yanlış şıkkı seçtiyse o şık kırmızı olur
+                        btn.className = "quiz-opt border border-rose-500 dark:border-rose-400 bg-rose-50 dark:bg-rose-950/20 p-3 rounded-xl text-left text-sm font-bold text-rose-700 dark:text-rose-400";
+                    }
+                } else {
+                    // Henüz çözülmediyse tıklama eventini bağla
+                    btn.onclick = function() { checkAnswer(index); };
+                }
+                optionsGrid.appendChild(btn);
+            });
+
+            // Alt bilgi mesajını güncelle (Zaten çözülmüşse geri gelindiğinde sonucu göster)
+            const feedback = document.getElementById('quiz-feedback');
+            if (savedAnswer !== null) {
+                feedback.classList.remove('hidden');
+                if (savedAnswer === quizData.correctIndex) {
+                    feedback.className = "mt-3 p-3 rounded-xl font-bold text-xs bg-emerald-50 dark:bg-emerald-950/20 text-emerald-600 dark:text-emerald-400";
+                    feedback.innerHTML = "✓ Bu soruyu doğru yanıtlamışsınız.";
+                } else {
+                    feedback.className = "mt-3 p-3 rounded-xl font-bold text-xs bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400";
+                    feedback.innerHTML = `✗ Bu soruda yanlış seçim yapmışsınız. Doğru Cevap: ${String.fromCharCode(65 + quizData.correctIndex)}`;
+                }
+            } else {
+                feedback.classList.add('hidden');
+            }
+
+            document.getElementById('prev-question-btn').disabled = activeQuestionIndex === 0;
+            document.getElementById('prev-question-btn').style.opacity = activeQuestionIndex === 0 ? "0.3" : "1";
+            
+            document.getElementById('next-question-btn').disabled = activeQuestionIndex === 14;
+            document.getElementById('next-question-btn').style.opacity = activeQuestionIndex === 14 ? "0.3" : "1";
+        }
+
+        function navigateQuestion(direction) {
+            const newIndex = activeQuestionIndex + direction;
+            if(newIndex >= 0 && newIndex < 15) {
+                activeQuestionIndex = newIndex;
+                renderQuestion();
+            }
+        }
+
+        function checkAnswer(chosenIndex) {
+            // Kullanıcının seçimini diziye kaydet
+            userAnswers[activeQuestionIndex] = chosenIndex;
+            
+            // Skorları ve ekranı yeniden çiz
+            updateLiveScores();
+            renderQuestion();
+        }
+
+        window.onload = function() {
+            initTheme();
+            changeLevel('A1');
+        };
+    </script>
+</body>
+</html>
