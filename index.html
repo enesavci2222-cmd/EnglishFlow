@@ -12,13 +12,12 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
-        /* İlerleme çubuğu ve geçişler için ekstra pürüzsüzlük */
         .progress-smooth { transition: width 0.4s ease-in-out; }
     </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans transition-colors duration-300 min-h-screen flex flex-col">
 
-    <!-- NAVİGASYON BAR (Premium Logo ve Kontroller) -->
+    <!-- NAVİGASYON BAR -->
     <nav class="bg-white dark:bg-slate-950 text-slate-800 dark:text-white shadow-sm border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-50 transition-colors duration-200">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-4">
             
@@ -65,7 +64,7 @@
     <!-- ANA İÇERİK ALANI -->
     <main class="max-w-6xl w-full mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-3 gap-8 flex-grow">
         
-        <!-- SOL/ORTA KOLON: Dersler ve Test -->
+        <!-- SOL/ORTA KOLON -->
         <div class="md:col-span-2 space-y-6">
             
             <!-- Seviye Başlığı -->
@@ -83,9 +82,7 @@
                     <div class="p-1.5 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 rounded-lg text-sm"><i class="fas fa-book-open"></i></div>
                     Gramer Yapısı
                 </h3>
-                <div id="grammar-content" class="prose max-w-none text-slate-600 dark:text-slate-300 leading-relaxed">
-                    <!-- Dinamik İçerik -->
-                </div>
+                <div id="grammar-content" class="prose max-w-none text-slate-600 dark:text-slate-300 leading-relaxed"></div>
             </div>
 
             <!-- Okuma Metni -->
@@ -98,12 +95,10 @@
                     <span class="text-[10px] font-extrabold px-2 py-1 bg-amber-100 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 rounded-md uppercase tracking-wider">Yapay Zeka Havuzu</span>
                 </div>
                 <p class="text-xs text-slate-400 dark:text-slate-500 mb-4">Metindeki bilmediğin kelimeleri kopyalayıp sağdaki akıllı çeviriden sorgulayabilirsin.</p>
-                <div id="reading-content" class="bg-slate-50 dark:bg-slate-900/60 p-5 rounded-xl text-lg tracking-wide leading-loose font-medium text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-800">
-                    <!-- Dinamik İçerik -->
-                </div>
+                <div id="reading-content" class="bg-slate-50 dark:bg-slate-900/60 p-5 rounded-xl text-lg tracking-wide leading-loose font-medium text-slate-700 dark:text-slate-200 border border-slate-100 dark:border-slate-800"></div>
             </div>
 
-            <!-- İnteraktif Gelişmiş Test Paneli -->
+            <!-- Test Paneli -->
             <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b dark:border-slate-700 pb-4">
                     <div>
@@ -111,7 +106,6 @@
                             <div class="p-1.5 bg-violet-50 dark:bg-violet-950/50 text-violet-600 dark:text-violet-400 rounded-lg text-sm"><i class="fas fa-tasks"></i></div>
                             Modül Değerlendirme Testi
                         </h3>
-                        <!-- Canlı Skor Göstergesi -->
                         <div class="flex items-center gap-3 mt-1.5 text-xs font-semibold text-slate-500">
                             <span class="flex items-center gap-1 text-emerald-600"><i class="fas fa-check-circle"></i> Doğru: <span id="live-correct" class="font-bold">0</span></span>
                             <span class="flex items-center gap-1 text-rose-600"><i class="fas fa-times-circle"></i> Yanlış: <span id="live-wrong" class="font-bold">0</span></span>
@@ -136,48 +130,84 @@
                     </div>
                 </div>
             </div>
-
         </div>
 
-        <!-- SAĞ KOLON: Kullanıcı Paneli ve Çeviri -->
+        <!-- SAĞ KOLON: Yenilenen Profesyonel Dashboard ve Çeviri -->
         <div class="space-y-6">
             
-            <!-- YENİ: Kullanıcı Profil ve İlerleme Kartı -->
-            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50">
-                <div class="flex items-center gap-3 mb-4">
-                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-500 to-emerald-400 flex items-center justify-center text-white font-black text-lg shadow-sm shadow-indigo-200 dark:shadow-none">
-                        ÖK
+            <!-- PROFESYONEL KULLANICI KONTROL PANELİ -->
+            <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200/60 dark:border-slate-700/50 overflow-hidden">
+                <!-- Üst Profil Alanı -->
+                <div class="p-5 bg-gradient-to-b from-slate-50/80 to-white dark:from-slate-900/40 dark:to-slate-800 border-b border-slate-100 dark:border-slate-700/60">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="relative">
+                                <div class="w-11 h-11 rounded-xl bg-indigo-600/10 text-indigo-600 dark:text-indigo-400 font-bold text-sm flex items-center justify-center border border-indigo-100 dark:border-indigo-900/40">
+                                    <i class="fas fa-user-graduate text-base"></i>
+                                </div>
+                                <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-emerald-500 border-2 border-white dark:border-slate-800 rounded-full"></span>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-800 dark:text-white text-sm tracking-tight leading-none mb-1">Öğrenci Hesabı</h4>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-100/30 dark:border-indigo-900/30 uppercase tracking-wider">Premium Plus</span>
+                                    <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">#41205</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button title="Hesap Ayarları" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition text-sm p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/50">
+                            <i class="fas fa-sliders-h"></i>
+                        </button>
                     </div>
-                    <div>
-                        <h4 class="font-black text-slate-800 dark:text-white leading-tight">Öğrenci Hesabı</h4>
-                        <p class="text-xs text-slate-400 dark:text-slate-500">Premium Üyelik</p>
+
+                    <!-- Çizgisel İstatistik Listesi -->
+                    <div class="space-y-2.5 mt-4 pt-1.5">
+                        <div class="flex items-center justify-between text-xs border-b border-dashed border-slate-100 dark:border-slate-700/40 pb-2">
+                            <span class="text-slate-500 dark:text-slate-400 flex items-center gap-2.5"><i class="fas fa-fire text-amber-500 text-sm w-4 text-center"></i> Günlük İstikrar</span>
+                            <span class="font-bold text-slate-700 dark:text-slate-200">5 Günlük Seri</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs border-b border-dashed border-slate-100 dark:border-slate-700/40 pb-2">
+                            <span class="text-slate-500 dark:text-slate-400 flex items-center gap-2.5"><i class="fas fa-award text-indigo-500 text-sm w-4 text-center"></i> Güncel Skor</span>
+                            <span class="font-bold text-slate-700 dark:text-slate-200">1,240 XP</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs pb-0.5">
+                            <span class="text-slate-500 dark:text-slate-400 flex items-center gap-2.5"><i class="fas fa-graduation-cap text-emerald-500 text-sm w-4 text-center"></i> Tamamlanan Seviye</span>
+                            <span class="font-bold text-slate-700 dark:text-slate-200">2 Modül</span>
+                        </div>
                     </div>
                 </div>
                 
-                <div class="grid grid-cols-2 gap-3 mb-4 text-center">
-                    <div class="bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                        <p class="text-xs text-slate-400 dark:text-slate-500 font-medium">Günlük Seri</p>
-                        <p class="text-lg font-black text-amber-500 mt-0.5"><i class="fas fa-fire"></i> 5 Gün</p>
+                <!-- Alt Bölüm: İlerleme ve Rozetler -->
+                <div class="p-5 space-y-4">
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-semibold mb-1.5">
+                            <span class="text-slate-500 dark:text-slate-400">Haftalık Gelişim Hedefi</span>
+                            <span class="text-indigo-600 dark:text-indigo-400 font-bold">650 / 1000 XP (%65)</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full progress-smooth" style="width: 65%"></div>
+                        </div>
                     </div>
-                    <div class="bg-slate-50 dark:bg-slate-900/40 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                        <p class="text-xs text-slate-400 dark:text-slate-500 font-medium">Toplam Puan</p>
-                        <p class="text-lg font-black text-indigo-600 dark:text-indigo-400 mt-0.5">1,240 XP</p>
-                    </div>
-                </div>
 
-                <!-- Seviye İlerleme Çubuğu -->
-                <div>
-                    <div class="flex justify-between items-center text-xs font-bold mb-1.5">
-                        <span class="text-slate-500 dark:text-slate-400">Haftalık Hedef İlerlemesi</span>
-                        <span class="text-indigo-600 dark:text-indigo-400">%65</span>
-                    </div>
-                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                        <div class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full progress-smooth" style="width: 65%"></div>
+                    <!-- Mini Başarı Rozetleri -->
+                    <div class="pt-3.5 border-t border-slate-100 dark:border-slate-700/50">
+                        <p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">Kazanılan Başarımlar</p>
+                        <div class="flex gap-2">
+                            <div title="İlk Adım Başarısı" class="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 flex items-center justify-center text-xs text-amber-600 dark:text-amber-400 cursor-help transition hover:scale-105">
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <div title="5 Gün Kesintisiz Pratik" class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200/50 dark:border-emerald-900/30 flex items-center justify-center text-xs text-emerald-600 dark:text-emerald-400 cursor-help transition hover:scale-105">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div title="Merkezi Sözlük Avcısı" class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/20 border border-indigo-200/50 dark:border-indigo-900/30 flex items-center justify-center text-xs text-indigo-600 dark:text-indigo-400 cursor-help transition hover:scale-105">
+                                <i class="fas fa-search-plus"></i>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Sağ Sözlük & Çeviri Paneli -->
+            <!-- Çeviri Paneli -->
             <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700/50 sticky top-24">
                 <h3 class="text-lg font-bold mb-1 text-slate-800 dark:text-slate-200 flex items-center gap-2.5">
                     <div class="p-1.5 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 rounded-lg text-sm"><i class="fas fa-language"></i></div>
@@ -185,7 +215,6 @@
                 </h3>
                 <p class="text-xs text-slate-400 dark:text-slate-500 mb-4">Sistemler arası çift yönlü anlık sözlük.</p>
                 
-                <!-- Dil Seçimi -->
                 <div class="mb-3">
                     <select id="dict-lang" class="w-full px-3 py-2.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 dark:text-slate-300">
                         <option value="en-tr">İngilizce ➔ Türkçe</option>
@@ -205,7 +234,7 @@
 
     </main>
 
-    <!-- YENİ: Kurumsal Profesyonel Footer -->
+    <!-- FOOTER -->
     <footer class="bg-white dark:bg-slate-950 border-t border-slate-200/80 dark:border-slate-800 mt-auto transition-colors duration-200">
         <div class="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs font-medium text-slate-500 dark:text-slate-400">
             <div class="flex items-center gap-2">
@@ -226,19 +255,14 @@
     </footer>
 
     <script>
-        // Global Durum Yönetimi
         let activeLevel = "A1";
         let activeQuestionIndex = 0;
         let currentQuestionsSet = [];
-        
-        // Yeni: Cevap Durum Takip Dizisi (Kullanıcı cevaplarını hafızada tutar)
-        // Her eleman: null (cevaplanmadı) veya seçilen seçeneğin index numarası
         let userAnswers = []; 
 
         function toggleDarkMode() {
             const html = document.documentElement;
             const themeIcon = document.getElementById('theme-icon');
-            
             if (html.classList.contains('dark')) {
                 html.classList.remove('dark');
                 localStorage.setItem('theme', 'light');
@@ -266,7 +290,6 @@
             const word = document.getElementById('dict-input').value.trim();
             const langDirection = document.getElementById('dict-lang').value;
             const resultDiv = document.getElementById('dict-result');                                             
-            
             if (word === "") { resultDiv.classList.add('hidden'); return; }
             resultDiv.classList.remove('hidden');
             resultDiv.innerHTML = `<p class="text-indigo-600 dark:text-indigo-400 text-xs font-semibold animate-pulse">🔍 Sunucu bağlantısı kuruluyor...</p>`;
@@ -317,7 +340,6 @@
             }
         }
 
-        // VERİ HAVUZU
         const levelsPool = {
             A1: {
                 title: "A1 Başlangıç Seviyesi",
@@ -374,7 +396,7 @@
             B1: {
                 title: "B1 Orta Seviye",
                 desc: "Seyahatlerde ve günlük iş hayatında akıcı iletişim.",
-                grammar: "<p class='font-bold text-slate-800 dark:text-slate-200'>Present Perfect Tense</p><p class='mt-2 text-slate-600 dark:text-slate-300'>Geçmişte başlamış, etkisi veya kendisi şu ana kadar devam eden olaylar için kullanılır: <br><b class='text-indigo-500'>Have/Has + Verb 3</b> <br>Örn: <i>I have lived here for 5 years.</i> (Hala burada yaşıyorum.)</p>",
+                grammar: "<p class='font-bold text-slate-800 dark:text-slate-200'>Present Perfect Tense</p><p class='mt-2 text-slate-600 dark:text-slate-300'>Geçmişte başlamış, etkisi veya kendisi şu ana kadar devam eden olaylar için kullanılır: <br><b class='text-indigo-500'>Have/Has + Verb 3</b> <br>Örn: <i>I have lived here for 5 years.</i></p>",
                 readings: [
                     "Technology has changed our lives completely over the last few decades. Modern smartphones and high-speed internet allow us to connect with anyone around the world instantly. Many people now work from home or study online, which offers great flexibility and saves time. However, this digital era also brings some challenges. For instance, people spend too much time staring at screens.",
                     "An increasing number of people prefer eco-tourism nowadays. Traditional tourism often results in heavy environmental pollution and damages local cultural habits. Eco-tourism, however, aims to minimize the negative footprint of travelers. Travelers stay in eco-lodges made of sustainable materials and consume locally grown organic food."
@@ -400,7 +422,7 @@
             B2: {
                 title: "B2 Üst Orta Seviye",
                 desc: "Karmaşık metinleri anlama ve akıcı tartışmalara katılma.",
-                grammar: "<p class='font-bold text-slate-800 dark:text-slate-200'>Relative Clauses (Sıfat Tümcecikleri)</p><p class='mt-2 text-slate-600 dark:text-slate-300'>Cümleleri birbirine bağlayarak nitelenen isim hakkında ekstra detay verir: <br><b class='text-indigo-500'>Who</b> (İnsanlar için) | <b class='text-indigo-500'>Which/That</b> (Nesne/Hayvanlar için) <br>Örn: <i>The man who lives next door is a scientist.</i></p>",
+                grammar: "<p class='font-bold text-slate-800 dark:text-slate-200'>Relative Clauses (Sıfat Tümcecikleri)</p><p class='mt-2 text-slate-600 dark:text-slate-300'>Cümleleri birbirine bağlayarak nitelenen isim hakkında ekstra detay verir: <br><b class='text-indigo-500'>Who</b> (İnsanlar) | <b class='text-indigo-500'>Which/That</b> (Nesneler)<br>Örn: <i>The man who lives next door is a scientist.</i></p>",
                 readings: [
                     "Environmental sustainability has become one of the most pressing issues of our time, requiring immediate global cooperation. Governments and international organizations must invest heavily in renewable energy sources, such as solar and wind power, to combat the severe effects of climate change. Furthermore, deforestation and industrial pollution continue to threaten biodiversity worldwide.",
                     "Artificial Intelligence (AI) has rapidly advanced from a futuristic concept into an disruptive force reshaping various global industries. Machine learning algorithms are currently being deployed to diagnose complex diseases, optimize financial portfolios, and even drive autonomous vehicles. Ethicists raise serious concerns regarding algorithmic bias."
@@ -434,7 +456,6 @@
             return shuffled;
         }
 
-        // Seviye Değiştirme ve Hafıza Resetleme
         function changeLevel(level) {
             activeLevel = level;
             activeQuestionIndex = 0;
@@ -447,14 +468,12 @@
             const randomReading = poolData.readings[Math.floor(Math.random() * poolData.readings.length)];
             document.getElementById('reading-content').innerText = randomReading;
 
-            // Her yeni seviye veya yenilemede 15 soruluk boş bir cevap hafızası oluşturuyoruz
             userAnswers = new Array(15).fill(null);
             updateLiveScores();
 
             const shuffledQuestions = shuffleArray(poolData.questions);
             currentQuestionsSet = shuffledQuestions.slice(0, 15);
 
-            // Menü Buton Tasarımlarını Güncelle
             const buttons = document.querySelectorAll('.level-btn');
             buttons.forEach(btn => {
                 if(btn.innerText === level) {
@@ -471,23 +490,19 @@
             changeLevel(activeLevel);
         }
 
-        // Canlı Skor Panelini Hesaplayıp Güncelleyen Fonksiyon
         function updateLiveScores() {
             let correct = 0;
             let wrong = 0;
-            
             userAnswers.forEach((ans, idx) => {
                 if(ans !== null) {
                     if(ans === currentQuestionsSet[idx].correctIndex) correct++;
                     else wrong++;
                 }
             });
-
             document.getElementById('live-correct').innerText = correct;
             document.getElementById('live-wrong').innerText = wrong;
         }
 
-        // Akıllı Soru Çizim Fonksiyonu (Hafıza Destekli)
         function renderQuestion() {
             if(currentQuestionsSet.length === 0) return;
 
@@ -507,7 +522,6 @@
             const optionsGrid = document.getElementById('quiz-options-grid');
             optionsGrid.innerHTML = "";
             
-            // Kullanıcı bu soruyu daha önce cevapladı mı?
             const savedAnswer = userAnswers[activeQuestionIndex];
 
             quizData.opts.forEach((opt, index) => {
@@ -516,23 +530,18 @@
                 btn.innerText = `${String.fromCharCode(65 + index)}) ${opt}`;
                 
                 if (savedAnswer !== null) {
-                    // Soru önceden çözülmüşse butonları kilitle ve renklendir
                     btn.disabled = true;
                     if (index === quizData.correctIndex) {
-                        // Doğru olan şık her zaman yeşil
                         btn.className = "quiz-opt border border-emerald-500 dark:border-emerald-400 bg-emerald-50 dark:bg-emerald-950/20 p-3 rounded-xl text-left text-sm font-bold text-emerald-700 dark:text-emerald-400";
                     } else if (index === savedAnswer) {
-                        // Kullanıcı yanlış şıkkı seçtiyse o şık kırmızı olur
                         btn.className = "quiz-opt border border-rose-500 dark:border-rose-400 bg-rose-50 dark:bg-rose-950/20 p-3 rounded-xl text-left text-sm font-bold text-rose-700 dark:text-rose-400";
                     }
                 } else {
-                    // Henüz çözülmediyse tıklama eventini bağla
                     btn.onclick = function() { checkAnswer(index); };
                 }
                 optionsGrid.appendChild(btn);
             });
 
-            // Alt bilgi mesajını güncelle (Zaten çözülmüşse geri gelindiğinde sonucu göster)
             const feedback = document.getElementById('quiz-feedback');
             if (savedAnswer !== null) {
                 feedback.classList.remove('hidden');
@@ -563,10 +572,7 @@
         }
 
         function checkAnswer(chosenIndex) {
-            // Kullanıcının seçimini diziye kaydet
             userAnswers[activeQuestionIndex] = chosenIndex;
-            
-            // Skorları ve ekranı yeniden çiz
             updateLiveScores();
             renderQuestion();
         }
